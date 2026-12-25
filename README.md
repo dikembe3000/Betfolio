@@ -13,6 +13,16 @@ Requirements: Python 3.11+ and Node.js 20+.
 
 The backend defaults to localhost-only and requires a bearer access token (`BETFOLIO_AUTH_TOKEN`; development default shown in `.env.example`). Before deployment, replace this shared local token with a real authentication provider and durable database. Uploaded images are held in memory for request processing and are not persisted. See `docs/implementation-checklist.md` and `docs/adr-001-ledger.md`.
 
+## GitHub Codespaces setup
+
+1. In the GitHub repository, open **Code → Codespaces → Create codespace on main**. The Codespace installs Python, Node.js, and project dependencies automatically.
+2. In GitHub, open **Settings → Secrets and variables → Codespaces**, create a repository secret named `OPENAI_API_KEY`, and paste your API key there. Do not put the key in a repository file or commit it.
+3. In the Codespace terminal, start the backend with `cd backend && uvicorn app.main:app --reload --host 0.0.0.0`.
+4. Open a second terminal and start the frontend with `cd frontend && npm run dev -- --hostname 0.0.0.0`.
+5. Open the forwarded port 3000 and sign in with `local-dev-token-change-me` (or the value you set for `BETFOLIO_AUTH_TOKEN`).
+
+Codespaces secrets are exposed to the environment of the Codespace. If a Codespace was already running when you added the secret, restart it before launching the backend.
+
 ## Image import
 
 Upload a long screenshot, review extracted wagers and legs, edit uncertain fields, then explicitly confirm to commit. Segmentation uses overlapping vertical crops; image hash prevents importing identical files twice. Model output is schema constrained, and unknown values remain null. Round robin exact payout is unsupported absent verified component combinations. Boosts are captured independently.
