@@ -6,9 +6,10 @@ Private, read-only wager portfolio ledger. This starter implements the image imp
 
 Requirements: Python 3.11+ and Node.js 20+.
 
-1. Copy `.env.example` to `.env` and configure `OPENAI_API_KEY` on the server for vision extraction.
-2. Backend: `cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt && uvicorn app.main:app --reload`
-3. Frontend: `cd frontend && npm install && npm run dev`
+1. From the repository root, copy `.env.example` to `.env` and put your key after `OPENAI_API_KEY=`. Keep `.env` private; it is ignored by Git.
+2. Backend (macOS/Linux): `cd backend && python -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt && set -a && source ../.env && set +a && uvicorn app.main:app --reload`
+3. In a second terminal, start the frontend: `cd frontend && npm install && npm run dev`
+4. Open `http://localhost:3000` and enter the local access token from `.env.example` (`local-dev-token-change-me` unless you changed it).
 
 The backend defaults to localhost-only and requires a bearer access token (`BETFOLIO_AUTH_TOKEN`; development default shown in `.env.example`). Before deployment, replace this shared local token with a real authentication provider and durable database. Uploaded images are held in memory for request processing and are not persisted. See `docs/implementation-checklist.md` and `docs/adr-001-ledger.md`.
 
