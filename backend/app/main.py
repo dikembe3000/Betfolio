@@ -17,7 +17,7 @@ allowed_origins = ["http://localhost:3000"]
 frontend_origin = os.getenv("BETFOLIO_FRONTEND_ORIGIN")
 if frontend_origin:
     allowed_origins.append(frontend_origin.rstrip("/"))
-app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_origin_regex=r"https://.*-3000\.app\.github\.dev", allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
+app.add_middleware(CORSMiddleware, allow_origins=allowed_origins, allow_origin_regex=r"https://.*-3000\.app\.github\.dev", allow_credentials=True, allow_methods=["GET", "POST"], allow_headers=["Content-Type", "Authorization"])
 MAX_BYTES = int(os.getenv("MAX_UPLOAD_MB", "20")) * 1024 * 1024
 drafts: dict[str, DraftImport] = {}
 committed: dict[str, list[dict]] = {}
