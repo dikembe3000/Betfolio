@@ -6,13 +6,7 @@ type Leg = { source_text?: string | null; player?: string | null; market?: strin
 type Position = { source_text?: string | null; bet_type?: string | null; stake_text?: string | null; stake_amount?: number | null; odds_text?: string | null; status_summary_text?: string | null; status: string; legs: Leg[]; profit_boost_text?: string | null; exact_payout_supported: boolean; review_required: boolean };
 type Draft = { import_id: string; image_hash: string; positions: Position[]; warnings: string[]; duplicate: boolean };
 
-function apiBase() {
-  if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
-  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.app.github.dev')) {
-    return `${window.location.protocol}//${window.location.hostname.replace(/-3000(?=\.app\.github\.dev$)/, '-8000')}`;
-  }
-  return 'http://localhost:8000';
-}
+const apiBase = '/backend';
 
 const statuses = ['pending', 'won', 'lost', 'void', 'live', 'unknown'];
 
@@ -28,7 +22,7 @@ export default function Home() {
     setBusy(true); setMessage('');
     try {
       const body = new FormData(); body.append('file', file);
-      const response = await fetch(`${apiBase()}/imports/image/preview`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
+      const response = await fetch(`${apiBase}/imports/image/preview`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? 'Import preview failed');
       setDraft(result); setMessage(result.duplicate ? 'This exact image was already imported.' : 'Review every extracted position before confirming.');
@@ -51,7 +45,7 @@ export default function Home() {
 
   async function refresh() {
     try {
-      const response = await fetch(`${apiBase()}/bets`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(`${apiBase}/bets`, { headers: { Authorization: `Bearer ${token}` } });
       if (response.ok) setBets(await response.json()); else setMessage('Enter the configured access token to view the ledger.');
     } catch { setMessage('Ledger backend is unavailable.'); }
   }
@@ -60,7 +54,7 @@ export default function Home() {
     if (!draft || draft.duplicate) return;
     setBusy(true);
     try {
-      const response = await fetch(`${apiBase()}/imports/${draft.import_id}/commit`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirmed: true, positions: draft.positions }) });
+      const response = await fetch(`${apiBase}/imports/${draft.import_id}/commit`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirmed: true, positions: draft.positions }) });
       const result = await response.json(); if (!response.ok) throw new Error(result.detail ?? 'Commit failed');
       setMessage(`Imported ${result.committed} positions.`); setDraft(null); await refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Commit failed'); }
