@@ -52,7 +52,8 @@ export default function Home() {
   async function refresh() {
     try {
       const response = await fetch(`${apiBase()}/bets`, { headers: { Authorization: `Bearer ${token}` } });
-      if (response.ok) setBets(await response.json()); else setMessage('Enter the configured access token to view the ledger.');
+      if (response.ok) { setBets(await response.json()); setMessage('Connected to the ledger.'); }
+      else setMessage('Enter the configured access token to view the ledger.');
     } catch { setMessage('Ledger backend is unavailable.'); }
   }
 
