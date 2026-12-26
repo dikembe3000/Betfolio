@@ -53,7 +53,7 @@ async def extract_positions(segments: list[Image.Image]) -> tuple[list[Position]
     """Vision extraction is schema constrained; absent evidence must remain null/unknown."""
     if not os.getenv("OPENAI_API_KEY"):
         raise HTTPException(503, "Image extraction requires a server-side OpenAI API key")
-    from openai import OpenAI
+    from openai import APIStatusError, AuthenticationError, OpenAI, RateLimitError
     from pydantic import BaseModel as SchemaModel
     from typing import Literal
 
@@ -95,14 +95,21 @@ async def extract_positions(segments: list[Image.Image]) -> tuple[list[Position]
         segment.save(buffer, format="PNG")
         import base64
         data = base64.b64encode(buffer.getvalue()).decode()
-        response = client.responses.parse(
-            model=os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini"),
-            input=[{"role": "user", "content": [
-                {"type": "input_text", "text": "Extract every visible wager card in reading order. Preserve visible wording in source_text and status evidence. Fill normalized player, market key, team code, numeric threshold, and American/decimal odds only when directly supported by the text; otherwise null. Never infer obscured or missing values. Separate parent wagers from legs. Status colors alone are not conclusive; flag conflicts between visual evidence and textual settlement counts. Treat boosts as independent metadata. Round robin payout is unsupported unless exact component combinations are visible."},
-                {"type": "input_image", "image_url": f"data:image/png;base64,{data}"}
-            ]}],
-            text_format=Extraction,
-        )
+        try:
+            response = client.responses.parse(
+                model=os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini"),
+                input=[{"role": "user", "content": [
+                    {"type": "input_text", "text": "Extract every visible wager card in reading order. Preserve visible wording in source_text and status evidence. Fill normalized player, market key, team code, numeric threshold, and American/decimal odds only when directly supported by the text; otherwise null. Never infer obscured or missing values. Separate parent wagers from legs. Status colors alone are not conclusive; flag conflicts between visual evidence and textual settlement counts. Treat boosts as independent metadata. Round robin payout is unsupported unless exact component combinations are visible."},
+                    {"type": "input_image", "image_url": f"data:image/png;base64,{data}"}
+                ]}],
+                text_format=Extraction,
+            )
+        except RateLimitError as exc:
+            raise HTTPException(429, "OpenAI API quota, credit balance, or rate limit reached. Check API billing and usage limits.") from exc
+        except AuthenticationError as exc:
+            raise HTTPException(503, "OpenAI rejected the configured API key. Check the OPENAI_API_KEY Codespaces secret.") from exc
+        except APIStatusError as exc:
+            raise HTTPException(502, f"OpenAI vision request failed (HTTP {exc.status_code}).") from exc
         parsed = response.output_parsed
         if not parsed:
             warnings.append(f"Segment {index + 1}: model returned no structured result")
