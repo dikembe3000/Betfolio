@@ -97,7 +97,7 @@ async def extract_positions(segments: list[Image.Image]) -> tuple[list[Position]
         data = base64.b64encode(buffer.getvalue()).decode()
         try:
             response = client.responses.parse(
-                model=os.getenv("OPENAI_VISION_MODEL", "gpt-4o-mini"),
+                model=os.getenv("OPENAI_VISION_MODEL", "gpt-6-luna"),
                 input=[{"role": "user", "content": [
                     {"type": "input_text", "text": "Extract every visible wager card in reading order. Preserve visible wording in source_text and status evidence. Fill normalized player, market key, team code, numeric threshold, and American/decimal odds only when directly supported by the text; otherwise null. Never infer obscured or missing values. Separate parent wagers from legs. Status colors alone are not conclusive; flag conflicts between visual evidence and textual settlement counts. Treat boosts as independent metadata. Round robin payout is unsupported unless exact component combinations are visible."},
                     {"type": "input_image", "image_url": f"data:image/png;base64,{data}"}
