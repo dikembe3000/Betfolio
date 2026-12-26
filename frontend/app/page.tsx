@@ -28,7 +28,7 @@ export default function Home() {
     setBusy(true); setMessage('');
     try {
       const body = new FormData(); body.append('file', file);
-      const response = await fetch(`${apiBase()}/imports/image/preview`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
+      const response = await fetch(`${apiBase()}/imports/image/preview`, { method: 'POST', credentials: 'include', headers: { Authorization: `Bearer ${token}` }, body });
       const result = await response.json();
       if (!response.ok) throw new Error(result.detail ?? 'Import preview failed');
       setDraft(result); setMessage(result.duplicate ? 'This exact image was already imported.' : 'Review every extracted position before confirming.');
@@ -51,7 +51,7 @@ export default function Home() {
 
   async function refresh() {
     try {
-      const response = await fetch(`${apiBase()}/bets`, { headers: { Authorization: `Bearer ${token}` } });
+      const response = await fetch(`${apiBase()}/bets`, { credentials: 'include', headers: { Authorization: `Bearer ${token}` } });
       if (response.ok) { setBets(await response.json()); setMessage('Connected to the ledger.'); }
       else setMessage('Enter the configured access token to view the ledger.');
     } catch { setMessage('Ledger backend is unavailable.'); }
@@ -61,7 +61,7 @@ export default function Home() {
     if (!draft || draft.duplicate) return;
     setBusy(true);
     try {
-      const response = await fetch(`${apiBase()}/imports/${draft.import_id}/commit`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirmed: true, positions: draft.positions }) });
+      const response = await fetch(`${apiBase()}/imports/${draft.import_id}/commit`, { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ confirmed: true, positions: draft.positions }) });
       const result = await response.json(); if (!response.ok) throw new Error(result.detail ?? 'Commit failed');
       setMessage(`Imported ${result.committed} positions.`); setDraft(null); await refresh();
     } catch (error) { setMessage(error instanceof Error ? error.message : 'Commit failed'); }
